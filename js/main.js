@@ -2,6 +2,7 @@
   'use strict';
 
   var state = null;
+  var history = [];
 
   function showGameOver() {
     document.getElementById('game-over-text').textContent =
@@ -22,10 +23,39 @@
     document.getElementById('controls').hidden = false;
   }
 
+  function cloneState(source) {
+    return {
+      size: source.size,
+      tiles: source.tiles.map(function (tile) {
+        return { id: tile.id, value: tile.value, row: tile.row, col: tile.col };
+      }),
+      score: source.score,
+      status: source.status,
+      nextId: source.nextId
+    };
+  }
+
+  function updateUndoButton() {
+    document.getElementById('undo-button').disabled =
+      !state || state.status !== 'playing' || history.length === 0;
+  }
+
+  function undo() {
+    if (!state || state.status !== 'playing' || history.length === 0) {
+      return;
+    }
+
+    state = history.pop();
+    updateUndoButton();
+    global.GameUI.render(state);
+  }
+
   function restart() {
     state = global.GameEngine.createInitialState();
+    history = [];
     hideGameOver();
     resetGameOverUi();
+    updateUndoButton();
     global.GameUI.render(state);
   }
 
@@ -34,12 +64,14 @@
       return false;
     }
 
+    var previous = cloneState(state);
     var result = global.GameEngine.move(state, direction);
 
     if (!result.moved) {
       return false;
     }
 
+    history.push(previous);
     state = global.GameEngine.spawnAfterMove(result.state).state;
 
     if (global.GameEngine.isGameOver(state)) {
@@ -47,6 +79,7 @@
     }
 
     global.GameUI.render(state);
+    updateUndoButton();
 
     if (state.status === 'over') {
       showGameOver();
@@ -70,12 +103,19 @@
     document.getElementById('restart-button').addEventListener('click', restart);
     document.getElementById('game-over-restart').addEventListener('click', restart);
     document.getElementById('game-over-restart-saved').addEventListener('click', restart);
+    document.getElementById('undo-button').addEventListener('click', undo);
+
+    updateUndoButton();
 
     global.GameController = {
       applyMove: applyMove,
       restart: restart,
+      undo: undo,
       getState: function () {
         return state;
+      },
+      getHistoryLength: function () {
+        return history.length;
       }
     };
   }
