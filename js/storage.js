@@ -98,6 +98,19 @@
     return true;
   }
 
+  function isValidRecord(record) {
+    return Boolean(
+      record &&
+      typeof record.name === 'string' &&
+      record.name.trim().length > 0 &&
+      record.name.trim().length <= 20 &&
+      isInteger(record.score) &&
+      record.score >= 0 &&
+      typeof record.date === 'string' &&
+      !isNaN(Date.parse(record.date))
+    );
+  }
+
   function loadGame() {
     var state = read(KEYS.game);
     return isValidState(state) ? state : null;
@@ -111,11 +124,22 @@
     return remove(KEYS.game);
   }
 
+  function loadLeaderboard() {
+    var records = read(KEYS.leaderboard);
+    return Array.isArray(records) ? records.filter(isValidRecord) : [];
+  }
+
+  function saveLeaderboard(records) {
+    return write(KEYS.leaderboard, records);
+  }
+
   var api = {
     KEYS: KEYS,
     loadGame: loadGame,
     saveGame: saveGame,
-    clearGame: clearGame
+    clearGame: clearGame,
+    loadLeaderboard: loadLeaderboard,
+    saveLeaderboard: saveLeaderboard
   };
 
   global.GameStorage = api;

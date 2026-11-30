@@ -10,11 +10,28 @@
     }
   }
 
+  function syncControlsVisibility() {
+    var gameOverOpen = !document.getElementById('game-over-modal').hidden;
+    var leaderboardOpen = !document.getElementById('leaderboard-modal').hidden;
+
+    document.getElementById('controls').hidden =
+      gameOverOpen || leaderboardOpen || !state || state.status !== 'playing';
+  }
+
   function showGameOver() {
-    document.getElementById('game-over-text').textContent =
-      'Ходов больше нет. Ваш счёт: ' + state.score;
+    var saved = Boolean(state.recordSaved);
+
+    document.getElementById('game-over-text').textContent = saved
+      ? 'Ваш рекорд сохранен'
+      : 'Ходов больше нет. Ваш счёт: ' + state.score;
+    document.getElementById('submit-result').hidden = saved;
+    document.getElementById('game-over-actions-saved').hidden = !saved;
     document.getElementById('game-over-modal').hidden = false;
-    document.getElementById('controls').hidden = true;
+    syncControlsVisibility();
+
+    if (!saved) {
+      document.getElementById('player-name').focus();
+    }
   }
 
   function resetGameOverUi() {
@@ -26,7 +43,43 @@
 
   function hideGameOver() {
     document.getElementById('game-over-modal').hidden = true;
-    document.getElementById('controls').hidden = false;
+    syncControlsVisibility();
+  }
+
+  function openLeaderboard() {
+    global.GameLeaderboard.load();
+    document.getElementById('leaderboard-modal').hidden = false;
+    syncControlsVisibility();
+    document.getElementById('leaderboard-close').focus();
+  }
+
+  function closeLeaderboard() {
+    document.getElementById('leaderboard-modal').hidden = true;
+    syncControlsVisibility();
+  }
+
+  function saveScore() {
+    var input = document.getElementById('player-name');
+    var error = document.getElementById('name-error');
+    var name = input.value.trim();
+
+    if (!name) {
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+
+    error.hidden = true;
+
+    if (state.recordSaved) {
+      return;
+    }
+
+    global.GameLeaderboard.add(name, state.score);
+    state = Object.assign({}, state, { recordSaved: true });
+    persist();
+    global.GameUI.renderBestScore(global.GameLeaderboard.bestScore());
+    showGameOver();
   }
 
   function cloneState(source) {
@@ -37,7 +90,8 @@
       }),
       score: source.score,
       status: source.status,
-      nextId: source.nextId
+      nextId: source.nextId,
+      recordSaved: Boolean(source.recordSaved)
     };
   }
 
@@ -107,12 +161,39 @@
       bestScore: document.getElementById('best-score')
     });
 
+    global.GameLeaderboard.init({
+      body: document.getElementById('leaderboard-body'),
+      table: document.getElementById('leaderboard-table'),
+      empty: document.getElementById('leaderboard-empty')
+    });
+
     global.GameUI.render(state);
+    global.GameUI.renderBestScore(global.GameLeaderboard.bestScore());
 
     document.getElementById('restart-button').addEventListener('click', restart);
     document.getElementById('game-over-restart').addEventListener('click', restart);
     document.getElementById('game-over-restart-saved').addEventListener('click', restart);
     document.getElementById('undo-button').addEventListener('click', undo);
+    document.getElementById('leaderboard-open').addEventListener('click', openLeaderboard);
+    document.getElementById('leaderboard-close').addEventListener('click', closeLeaderboard);
+    document.getElementById('save-score').addEventListener('click', saveScore);
+
+    document.getElementById('leaderboard-modal').addEventListener('click', function (event) {
+      if (event.target === event.currentTarget) {
+        closeLeaderboard();
+      }
+    });
+
+    document.getElementById('player-name').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveScore();
+      }
+    });
+
+    document.getElementById('player-name').addEventListener('input', function () {
+      document.getElementById('name-error').hidden = true;
+    });
 
     updateUndoButton();
     persist();
@@ -125,6 +206,9 @@
       applyMove: applyMove,
       restart: restart,
       undo: undo,
+      openLeaderboard: openLeaderboard,
+      closeLeaderboard: closeLeaderboard,
+      saveScore: saveScore,
       getState: function () {
         return state;
       },
