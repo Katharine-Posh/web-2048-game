@@ -218,12 +218,56 @@
     };
   }
 
+  function spawnAfterMove(state, rng) {
+    rng = rng || Math.random;
+    var newState = addTiles(state, 1 + randomInt(rng, 2), rng);
+
+    return {
+      state: newState,
+      spawned: newState.tiles.length - state.tiles.length
+    };
+  }
+
+  function isGameOver(state) {
+    if (freeCells(state).length > 0) {
+      return false;
+    }
+
+    var values = Object.create(null);
+
+    state.tiles.forEach(function (tile) {
+      values[tile.row + ',' + tile.col] = tile.value;
+    });
+
+    for (var row = 0; row < SIZE; row += 1) {
+      for (var col = 0; col < SIZE; col += 1) {
+        var value = values[row + ',' + col];
+
+        if (value === undefined) {
+          return false;
+        }
+
+        if (col < SIZE - 1 && values[row + ',' + (col + 1)] === value) {
+          return false;
+        }
+
+        if (row < SIZE - 1 && values[(row + 1) + ',' + col] === value) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
   var api = {
     SIZE: SIZE,
     freeCells: freeCells,
     addTiles: addTiles,
     createInitialState: createInitialState,
-    move: move
+    move: move,
+    spawnAfterMove: spawnAfterMove,
+    isGameOver: isGameOver
   };
 
   global.GameEngine = api;
