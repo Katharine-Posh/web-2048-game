@@ -4,6 +4,12 @@
   var state = null;
   var history = [];
 
+  function persist() {
+    if (state) {
+      global.GameStorage.saveGame(state);
+    }
+  }
+
   function showGameOver() {
     document.getElementById('game-over-text').textContent =
       'Ходов больше нет. Ваш счёт: ' + state.score;
@@ -48,6 +54,7 @@
     state = history.pop();
     updateUndoButton();
     global.GameUI.render(state);
+    persist();
   }
 
   function restart() {
@@ -57,6 +64,7 @@
     resetGameOverUi();
     updateUndoButton();
     global.GameUI.render(state);
+    persist();
   }
 
   function applyMove(direction) {
@@ -80,6 +88,7 @@
 
     global.GameUI.render(state);
     updateUndoButton();
+    persist();
 
     if (state.status === 'over') {
       showGameOver();
@@ -89,7 +98,7 @@
   }
 
   function bootstrap() {
-    state = global.GameEngine.createInitialState();
+    state = global.GameStorage.loadGame() || global.GameEngine.createInitialState();
 
     global.GameUI.init({
       cells: document.getElementById('board-cells'),
@@ -106,6 +115,11 @@
     document.getElementById('undo-button').addEventListener('click', undo);
 
     updateUndoButton();
+    persist();
+
+    if (state.status === 'over') {
+      showGameOver();
+    }
 
     global.GameController = {
       applyMove: applyMove,
