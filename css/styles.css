@@ -175,6 +175,7 @@ body {
   background: var(--color-board);
   box-shadow: var(--shadow-board);
   touch-action: none;
+  user-select: none;
 }
 
 .board__cells {
@@ -246,6 +247,9 @@ body {
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 100ms ease, background-color 100ms ease;
 }
 

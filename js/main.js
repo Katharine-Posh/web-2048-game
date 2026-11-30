@@ -18,6 +18,96 @@
       gameOverOpen || leaderboardOpen || !state || state.status !== 'playing';
   }
 
+  function isModalOpen() {
+    return (
+      !document.getElementById('game-over-modal').hidden ||
+      !document.getElementById('leaderboard-modal').hidden
+    );
+  }
+
+  function handleKeydown(event) {
+    if (event.key === 'Escape' && !document.getElementById('leaderboard-modal').hidden) {
+      closeLeaderboard();
+      return;
+    }
+
+    if (isModalOpen()) {
+      return;
+    }
+
+    var directions = {
+      ArrowUp: 'up',
+      ArrowRight: 'right',
+      ArrowDown: 'down',
+      ArrowLeft: 'left'
+    };
+
+    var direction = directions[event.key];
+
+    if (direction) {
+      event.preventDefault();
+      applyMove(direction);
+    }
+  }
+
+  function bindSwipe() {
+    var board = document.getElementById('board');
+    var start = null;
+
+    board.addEventListener('touchstart', function (event) {
+      if (isModalOpen() || !state || state.status !== 'playing') {
+        return;
+      }
+
+      var touch = event.changedTouches[0];
+      start = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+
+    board.addEventListener('touchmove', function (event) {
+      if (start) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+
+    board.addEventListener('touchend', function (event) {
+      if (!start) {
+        return;
+      }
+
+      var touch = event.changedTouches[0];
+      var dx = touch.clientX - start.x;
+      var dy = touch.clientY - start.y;
+      var absX = Math.abs(dx);
+      var absY = Math.abs(dy);
+
+      start = null;
+
+      if (Math.max(absX, absY) < 24) {
+        return;
+      }
+
+      if (absX > absY) {
+        applyMove(dx > 0 ? 'right' : 'left');
+      } else {
+        applyMove(dy > 0 ? 'down' : 'up');
+      }
+    }, { passive: true });
+
+    board.addEventListener('touchcancel', function () {
+      start = null;
+    }, { passive: true });
+  }
+
+  function bindDirectionButtons() {
+    var buttons = document.querySelectorAll('[data-direction]');
+
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener('click', function (event) {
+        applyMove(event.currentTarget.dataset.direction);
+      });
+    }
+  }
+
   function showGameOver() {
     var saved = Boolean(state.recordSaved);
 
@@ -109,6 +199,7 @@
     updateUndoButton();
     global.GameUI.render(state);
     persist();
+    syncControlsVisibility();
   }
 
   function restart() {
@@ -143,6 +234,7 @@
     global.GameUI.render(state);
     updateUndoButton();
     persist();
+    syncControlsVisibility();
 
     if (state.status === 'over') {
       showGameOver();
@@ -195,8 +287,13 @@
       document.getElementById('name-error').hidden = true;
     });
 
+    document.addEventListener('keydown', handleKeydown);
+    bindSwipe();
+    bindDirectionButtons();
+
     updateUndoButton();
     persist();
+    syncControlsVisibility();
 
     if (state.status === 'over') {
       showGameOver();
