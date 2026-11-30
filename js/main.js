@@ -10,6 +10,25 @@
     document.getElementById('controls').hidden = true;
   }
 
+  function resetGameOverUi() {
+    document.getElementById('submit-result').hidden = false;
+    document.getElementById('game-over-actions-saved').hidden = true;
+    document.getElementById('player-name').value = '';
+    document.getElementById('name-error').hidden = true;
+  }
+
+  function hideGameOver() {
+    document.getElementById('game-over-modal').hidden = true;
+    document.getElementById('controls').hidden = false;
+  }
+
+  function restart() {
+    state = global.GameEngine.createInitialState();
+    hideGameOver();
+    resetGameOverUi();
+    global.GameUI.render(state);
+  }
+
   function applyMove(direction) {
     if (!state || state.status !== 'playing') {
       return false;
@@ -48,8 +67,13 @@
 
     global.GameUI.render(state);
 
+    document.getElementById('restart-button').addEventListener('click', restart);
+    document.getElementById('game-over-restart').addEventListener('click', restart);
+    document.getElementById('game-over-restart-saved').addEventListener('click', restart);
+
     global.GameController = {
       applyMove: applyMove,
+      restart: restart,
       getState: function () {
         return state;
       }
