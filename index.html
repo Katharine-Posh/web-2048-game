@@ -9,7 +9,90 @@
   <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
-  <div class="app" id="app"></div>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand__title">2048</h1>
+      </div>
+
+      <div class="scoreboard" aria-label="Счёт">
+        <div class="score-box">
+          <span class="score-box__label">Счёт</span>
+          <output class="score-box__value" id="score" aria-live="polite">0</output>
+        </div>
+        <div class="score-box score-box--best">
+          <span class="score-box__label">Лучший</span>
+          <output class="score-box__value" id="best-score">0</output>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="button button--ghost" type="button" id="leaderboard-open" aria-haspopup="dialog">Рекорды</button>
+        <button class="button button--secondary" type="button" id="undo-button" disabled>Отмена</button>
+        <button class="button button--primary" type="button" id="restart-button">Новая игра</button>
+      </div>
+    </header>
+
+    <main class="game">
+      <section class="board" id="board" aria-label="Игровое поле">
+        <div class="board__cells" id="board-cells" aria-hidden="true"></div>
+        <div class="board__tiles" id="board-tiles"></div>
+      </section>
+
+      <div class="controls" id="controls">
+        <div class="dpad" role="group" aria-label="Направления движения">
+          <button class="dpad__button dpad__button--up" type="button" data-direction="up" aria-label="Вверх">↑</button>
+          <button class="dpad__button dpad__button--left" type="button" data-direction="left" aria-label="Влево">←</button>
+          <button class="dpad__button dpad__button--down" type="button" data-direction="down" aria-label="Вниз">↓</button>
+          <button class="dpad__button dpad__button--right" type="button" data-direction="right" aria-label="Вправо">→</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="game-over-modal" hidden role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+    <div class="modal__panel">
+      <h2 class="modal__title" id="game-over-title">Игра окончена</h2>
+      <p class="modal__text" id="game-over-text">Ходов больше нет. Ваш счёт: 0</p>
+
+      <div class="submit-result" id="submit-result">
+        <label class="field" for="player-name">
+          <span class="field__label">Ваше имя</span>
+          <input class="field__input" id="player-name" type="text" maxlength="20" autocomplete="nickname">
+        </label>
+        <p class="field__error" id="name-error" hidden>Введите имя, чтобы сохранить рекорд</p>
+        <div class="modal__actions">
+          <button class="button button--primary" type="button" id="save-score">Сохранить результат</button>
+          <button class="button button--secondary" type="button" id="game-over-restart">Начать заново</button>
+        </div>
+      </div>
+
+      <div class="modal__actions" id="game-over-actions-saved" hidden>
+        <button class="button button--primary" type="button" id="game-over-restart-saved">Начать заново</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="leaderboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="modal__panel modal__panel--wide">
+      <button class="modal__close" type="button" id="leaderboard-close" aria-label="Закрыть">×</button>
+      <h2 class="modal__title" id="leaderboard-title">Таблица рекордов</h2>
+      <div class="leaderboard__scroll">
+        <table class="leaderboard">
+          <thead>
+            <tr>
+              <th scope="col">Имя пользователя</th>
+              <th scope="col">Очки</th>
+              <th scope="col">Дата</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <p class="leaderboard__empty" id="leaderboard-empty">Рекордов пока нет. Сохраните свой первый результат!</p>
+    </div>
+  </div>
+
   <script src="js/main.js?v=2" defer></script>
 </body>
 </html>

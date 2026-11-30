@@ -2,12 +2,7 @@
   'use strict';
 
   function bootstrap() {
-    var root = document.getElementById('app');
-    if (!root) {
-      return;
-    }
-
-    root.textContent = '2048';
+    // The game controller is wired up together with the game logic.
   }
 
   if (document.readyState === 'loading') {
