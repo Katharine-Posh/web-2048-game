@@ -1,0 +1,9 @@
+{
+  "name": "web-2048-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2048 built with plain HTML, CSS and JavaScript",
+  "scripts": {
+    "test": "node tests/engine.test.js"
+  }
+}

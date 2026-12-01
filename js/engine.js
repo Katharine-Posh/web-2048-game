@@ -204,6 +204,17 @@
       moved = true;
     }
 
+    if (!moved) {
+      return {
+        state: state,
+        moved: false,
+        gained: 0,
+        transitions: [],
+        removedIds: [],
+        updated: []
+      };
+    }
+
     return {
       state: Object.assign({}, state, {
         tiles: finalTiles,
