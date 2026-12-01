@@ -35,8 +35,14 @@ body {
   min-height: 100%;
 }
 
+html {
+  overscroll-behavior: none;
+}
+
 body {
-  background: var(--color-bg);
+  background:
+    radial-gradient(circle at 15% 5%, rgba(255, 255, 255, 0.75), transparent 42%),
+    var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
@@ -450,6 +456,40 @@ body {
   text-align: center;
 }
 
+/* Final polish */
+.button,
+.dpad__button {
+  white-space: nowrap;
+}
+
+.button--ghost:hover:not(:disabled) {
+  background: #f3ede3;
+}
+
+.score-box {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.modal__panel {
+  animation: modal-in 180ms ease-out;
+}
+
+.leaderboard tbody tr:hover {
+  background: rgba(238, 228, 218, 0.35);
+}
+
+@keyframes modal-in {
+  from {
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 /* Tablets */
 @media (max-width: 1023px) {
   .topbar {
@@ -524,6 +564,7 @@ body {
   }
 
   .modal__panel {
+    max-height: calc(100dvh - 24px);
     padding: 22px 18px;
   }
 
@@ -536,6 +577,80 @@ body {
     padding: 8px;
     font-size: 0.85rem;
   }
+}
+
+/* Tile palette: every value gets its own colour. */
+.tile--2 {
+  background: #eee4da;
+  color: #776e65;
+}
+
+.tile--4 {
+  background: #ede0c8;
+  color: #776e65;
+}
+
+.tile--8 {
+  background: #f2b179;
+  color: #ffffff;
+}
+
+.tile--16 {
+  background: #f59563;
+  color: #ffffff;
+}
+
+.tile--32 {
+  background: #f67c5f;
+  color: #ffffff;
+}
+
+.tile--64 {
+  background: #f65e3b;
+  color: #ffffff;
+}
+
+.tile--128 {
+  background: #edcf72;
+  color: #ffffff;
+}
+
+.tile--256 {
+  background: #edcc61;
+  color: #ffffff;
+}
+
+.tile--512 {
+  background: #edc850;
+  color: #ffffff;
+}
+
+.tile--1024 {
+  background: #edc53f;
+  color: #ffffff;
+}
+
+.tile--2048 {
+  background: #edc22e;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(237, 194, 46, 0.55);
+}
+
+.tile--super {
+  background: #3c3a32;
+  color: #ffffff;
+}
+
+.tile--128,
+.tile--256,
+.tile--512 {
+  font-size: clamp(1.15rem, 4.6vw, 2rem);
+}
+
+.tile--1024,
+.tile--2048,
+.tile--super {
+  font-size: clamp(1rem, 4vw, 1.7rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
