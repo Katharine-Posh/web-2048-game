@@ -221,10 +221,14 @@
   function spawnAfterMove(state, rng) {
     rng = rng || Math.random;
     var newState = addTiles(state, 1 + randomInt(rng, 2), rng);
+    var spawnedIds = newState.tiles.slice(state.tiles.length).map(function (tile) {
+      return tile.id;
+    });
 
     return {
       state: newState,
-      spawned: newState.tiles.length - state.tiles.length
+      spawned: spawnedIds.length,
+      spawnedIds: spawnedIds
     };
   }
 

@@ -1,13 +1,27 @@
 (function (global) {
   'use strict';
 
+  var MOVE_MS = 140;
+
   var state = null;
   var history = [];
+  var isAnimating = false;
+  var animationTimer = null;
 
   function persist() {
     if (state) {
       global.GameStorage.saveGame(state);
     }
+  }
+
+  function cancelAnimation() {
+    if (animationTimer !== null) {
+      global.clearTimeout(animationTimer);
+      animationTimer = null;
+    }
+
+    isAnimating = false;
+    global.GameUI.clearEffects();
   }
 
   function syncControlsVisibility() {
@@ -195,6 +209,7 @@
       return;
     }
 
+    cancelAnimation();
     state = history.pop();
     updateUndoButton();
     global.GameUI.render(state);
@@ -203,6 +218,7 @@
   }
 
   function restart() {
+    cancelAnimation();
     state = global.GameEngine.createInitialState();
     history = [];
     hideGameOver();
@@ -213,7 +229,7 @@
   }
 
   function applyMove(direction) {
-    if (!state || state.status !== 'playing') {
+    if (!state || state.status !== 'playing' || isAnimating) {
       return false;
     }
 
@@ -225,20 +241,36 @@
     }
 
     history.push(previous);
-    state = global.GameEngine.spawnAfterMove(result.state).state;
+
+    var spawned = global.GameEngine.spawnAfterMove(result.state);
+    state = spawned.state;
 
     if (global.GameEngine.isGameOver(state)) {
       state = Object.assign({}, state, { status: 'over' });
     }
 
-    global.GameUI.render(state);
     updateUndoButton();
     persist();
+    global.GameUI.renderScore(state.score);
     syncControlsVisibility();
 
-    if (state.status === 'over') {
-      showGameOver();
-    }
+    isAnimating = true;
+    global.GameUI.animateMove(result.transitions);
+
+    animationTimer = global.setTimeout(function () {
+      animationTimer = null;
+      global.GameUI.finishMove(
+        state.tiles,
+        result.removedIds,
+        result.updated,
+        spawned.spawnedIds
+      );
+      isAnimating = false;
+
+      if (state.status === 'over') {
+        showGameOver();
+      }
+    }, MOVE_MS);
 
     return true;
   }

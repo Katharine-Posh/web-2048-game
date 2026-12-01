@@ -221,6 +221,55 @@ body {
   will-change: transform;
 }
 
+.tile--new {
+  animation: tile-appear 180ms ease-out;
+}
+
+.tile--merged {
+  animation: tile-merge 200ms ease-out;
+}
+
+@keyframes tile-appear {
+  from {
+    transform: translate(
+      calc(var(--col, 0) * (100% + var(--gap))),
+      calc(var(--row, 0) * (100% + var(--gap)))
+    ) scale(0.2);
+    opacity: 0;
+  }
+
+  to {
+    transform: translate(
+      calc(var(--col, 0) * (100% + var(--gap))),
+      calc(var(--row, 0) * (100% + var(--gap)))
+    ) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tile-merge {
+  0% {
+    transform: translate(
+      calc(var(--col, 0) * (100% + var(--gap))),
+      calc(var(--row, 0) * (100% + var(--gap)))
+    ) scale(1);
+  }
+
+  45% {
+    transform: translate(
+      calc(var(--col, 0) * (100% + var(--gap))),
+      calc(var(--row, 0) * (100% + var(--gap)))
+    ) scale(1.18);
+  }
+
+  100% {
+    transform: translate(
+      calc(var(--col, 0) * (100% + var(--gap))),
+      calc(var(--row, 0) * (100% + var(--gap)))
+    ) scale(1);
+  }
+}
+
 /* Controls */
 .controls {
   display: flex;
